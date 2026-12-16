@@ -39,7 +39,7 @@ namespace Labb3
                             break;
 
                         case 3: //add new students
-                            AddNewstudent();
+                            AddNewStudent();
                             break;
 
                         case 4: //get staff information
@@ -47,6 +47,7 @@ namespace Labb3
                             break;
 
                         case 5: //add new staff
+                            AddNewStaff();
                             break;
 
                         case 6: //end program
@@ -64,6 +65,7 @@ namespace Labb3
                 }
             }
         }
+
 
         //----------methods for case 1----------//
 
@@ -115,7 +117,7 @@ namespace Labb3
             else //if user input is 'last'
                  //we don't need to check here if sortChoice = last, since we already check the input in GetSortChoice method
             {
-                //return a list of students ordered by their first name
+                //return a list of students ordered by their last name
                 return context.Students
                 .OrderBy(student => student.LastName)
                 .ToList();
@@ -144,11 +146,10 @@ namespace Labb3
         //method for showing all students and sort them by chosen class
         public static void GetStudentsFromChosenClass()
         {
-            var classId = GetClassChoice();
-
-            var students = GetStudentsInClass(classId);
-
-            DisplayStudentsInClass(students, classId);
+            var classId = GetClassChoice(); //ask user which class they wish to see students of
+            var sortChoice = GetSortChoice(); //ask user how they wish to sort the students (first or last name)
+            var students = GetStudentsInClass(classId, sortChoice); //get students lists of the chosen class and order
+            DisplayStudentsInClass(students, classId, sortChoice); //write out the students from the chosen class in the chosen order
         }
 
 
@@ -199,20 +200,30 @@ namespace Labb3
         }
 
         //method for getting all students
-        public static List<Student> GetStudentsInClass(int classId)
+        public static List<Student> GetStudentsInClass(int classId,string sortChoice)
         {
             using var context = new SveaSchoolDBContext(); //connect with database
-
-            //get all students with the chosen classId and sort the list on lastname
-            //add option to also sort on first name if time!
-            return context.Students
-                .Where(student => student.ClassId == classId)
-                .OrderBy(student => student.LastName)
-                .ToList();
+        
+            //get all students with the chosen classId
+            if (sortChoice == "first") //sorted by first name
+            {
+                return context.Students
+                    .Where(student => student.ClassId == classId)
+                    .OrderBy(student => student.FirstName)
+                    .ToList();
+            }
+            else //sorted by last name
+            {
+                return context.Students
+                    .Where(student => student.ClassId == classId)
+                    .OrderBy(student => student.LastName)
+                    .ToList();
+            }
         }
+        
 
         //method to display the students from the chosen class
-        public static void DisplayStudentsInClass(List<Student> students, int classId)
+        public static void DisplayStudentsInClass(List<Student> students, int classId, string sortChoice)
         {
             using var context = new SveaSchoolDBContext(); //connect with database
 
@@ -236,12 +247,42 @@ namespace Labb3
         //----------methods for case 3----------//
 
         //method for adding new student
-        public static void AddNewstudent()
+        public static void AddNewStudent()
         {
+            using var context = new SveaSchoolDBContext(); //connect with database
 
+            Student newStudent = GetStudentInfo();
+            context.Students.Add(newStudent);
+            context.SaveChanges();
+
+            Console.WriteLine($"Student {newStudent.FirstName} {newStudent.LastName} was successfully added!");
+
+            Console.ReadKey();
+            Console.Clear();
         }
 
 
+        public static Student GetStudentInfo()
+        {
+            //ask user for data about student and validate it via separate ValidateStudentInput method
+            string firstName = ValidateStringInput("What is the first name of the student you wish to add?");
+            string lastName = ValidateStringInput("What is the last name of the student you wish to add?");
+            string email = ValidateStringInput("What is the email of the student you wish to add?");
+            string phoneNumber = ValidateStringInput("What is the phone number of the student you wish to add?");
+            string personalNumber = ValidateStringInput("What is the personal number of the student you wish to add?");
+
+            //create new student object with the input given by the user
+            Student newStudent = new Student
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                Email = email,
+                PhoneNumber = phoneNumber,
+                PersonalNumber = personalNumber
+            };
+
+            return newStudent;
+        }
 
 
         //----------methods for case 4----------//
@@ -311,7 +352,7 @@ namespace Labb3
                         .Where(staff => staff.Role.Role1 == "Director")
                         .ToList();
 
-                    //do I need a default value here?
+                //do I need a default value here?
                 default:
                     return new List<Staff>();
             }
@@ -329,6 +370,109 @@ namespace Labb3
 
             Console.ReadKey();
             Console.Clear();
+        }
+
+
+        //----------methods for case 5----------//
+
+        //method for adding new student
+        public static void AddNewStaff()
+        {
+            using var context = new SveaSchoolDBContext(); //connect with database
+
+            Staff newStaff = GetStaffInfo();
+            context.Staff.Add(newStaff);
+            context.SaveChanges();
+
+            Console.WriteLine($"Staff member {newStaff.FirstName} {newStaff.LastName} was successfully added!");
+
+            Console.ReadKey();
+            Console.Clear();
+        }
+
+        public static Staff GetStaffInfo()
+        {
+            //ask user for data about student and validate it via separate ValidateStringInput method
+            string firstName = ValidateStringInput("What is the first name of the staff member you wish to add?");
+            string lastName = ValidateStringInput("What is the last name of the staff member you wish to add?");
+
+            ShowAllRoles();
+            int roleId = ValidateIntInput("What is the roleId of the staff member you wish to add?");
+
+            //create new staff object with the input given by the user
+            Staff newStaff = new Staff
+            {
+                FirstName = firstName,
+                LastName = lastName,
+                RoleId = roleId
+            };
+
+            return newStaff;
+        }
+
+        //method for showing all roles
+        public static void ShowAllRoles()
+        {
+            using var context = new SveaSchoolDBContext(); //connect with database
+
+            var roles = context.Roles.ToList(); //show a list of the available roles
+
+            Console.WriteLine("Available roles:");
+
+            foreach (Role role in roles)
+            {
+                Console.WriteLine($"{role.RoleId}. {role.Role1}");
+            }
+        }
+
+
+        //----------methods for validating----------//
+
+        //method for validating string input
+        public static string ValidateStringInput(string inputQuestion)
+        {
+            string userInput = ""; //start with empty user input
+
+            while (string.IsNullOrWhiteSpace(userInput)) //as long as nothing is filled in, keep showing message to write info
+            {
+                Console.WriteLine(inputQuestion);
+                userInput = Console.ReadLine();
+
+                if (string.IsNullOrWhiteSpace(userInput))
+                {
+                    Console.WriteLine("Input cannot be empty. Please try again.");
+                }
+            }
+
+            return userInput; //if something is filled in, return user input
+        }
+
+
+
+        //method for validating integer input
+        public static int ValidateIntInput(string inputQuestion)
+        {
+            using var context = new SveaSchoolDBContext();
+
+            while (true)
+            {
+                Console.WriteLine(inputQuestion);
+                string userInput = Console.ReadLine();
+
+                if (int.TryParse(userInput, out int roleId))
+                {
+                    //check if the role ID exists in the database
+                    bool roleExists = context.Roles
+                        .Any(role => role.RoleId == roleId);
+
+                    if (roleExists)
+                    {
+                        return roleId;
+                    }
+                }
+
+                Console.WriteLine("Invalid role ID. Please try again.");
+            }
         }
     }
 }
