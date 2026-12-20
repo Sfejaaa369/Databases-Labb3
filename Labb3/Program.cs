@@ -6,12 +6,6 @@ using System.Data.Common;
 
 namespace Labb3
 {
-    //QUESTIONS
-    //1. DisplayStudentsInClass - first or firstordefault? 
-    //2. GetStaffMembers - do I need a default value here?
-    //3. 
-
-
     internal class Program
     {
         static void Main(string[] args)
@@ -67,7 +61,7 @@ namespace Labb3
         }
 
 
-        //----------methods for case 1----------//
+        //----------methods for case 1: get all students----------//
 
         // Method for getting all students and sorting them by first or last name
         public static void GetAllStudents()
@@ -141,7 +135,7 @@ namespace Labb3
         }
 
 
-        //----------methods for case 2----------//
+        //----------methods for case 2: get all students from a specific class----------//
 
         //method for showing all students and sort them by chosen class
         public static void GetStudentsFromChosenClass()
@@ -200,10 +194,10 @@ namespace Labb3
         }
 
         //method for getting all students
-        public static List<Student> GetStudentsInClass(int classId,string sortChoice)
+        public static List<Student> GetStudentsInClass(int classId, string sortChoice)
         {
             using var context = new SveaSchoolDBContext(); //connect with database
-        
+
             //get all students with the chosen classId
             if (sortChoice == "first") //sorted by first name
             {
@@ -220,23 +214,24 @@ namespace Labb3
                     .ToList();
             }
         }
-        
+
 
         //method to display the students from the chosen class
         public static void DisplayStudentsInClass(List<Student> students, int classId, string sortChoice)
         {
             using var context = new SveaSchoolDBContext(); //connect with database
 
-            //first instead of firstordefault because we have already checked if the classId is valid in GetClassChoice method
+            //first or firstordefault both work, but have different error handling (felhantering)
+            //we have already checked if the classId is valid in GetClassChoice method
             var chosenClass = context.Classes
                 .First(currentClass => currentClass.ClassId == classId);
-
+            
             Console.Clear();
             Console.WriteLine($"Students in class {chosenClass.ClassName}:\n");
 
             foreach (Student student in students)
             {
-                Console.WriteLine($"{student.FirstName} {student.LastName}");
+                Console.WriteLine($"Students in class {chosenClass.ClassName}, ordered by {sortChoice} name:\n");
             }
 
             Console.ReadKey();
@@ -244,7 +239,7 @@ namespace Labb3
         }
 
 
-        //----------methods for case 3----------//
+        //----------methods for case 3: add new students----------//
 
         //method for adding new student
         public static void AddNewStudent()
@@ -262,9 +257,10 @@ namespace Labb3
         }
 
 
+        //method for getting all the info about the student that's to be added
         public static Student GetStudentInfo()
         {
-            //ask user for data about student and validate it via separate ValidateStudentInput method
+            //ask user for data about student and validate it via separate ValidateStringInput method
             string firstName = ValidateStringInput("What is the first name of the student you wish to add?");
             string lastName = ValidateStringInput("What is the last name of the student you wish to add?");
             string email = ValidateStringInput("What is the email of the student you wish to add?");
@@ -285,7 +281,7 @@ namespace Labb3
         }
 
 
-        //----------methods for case 4----------//
+        //----------methods for case 4: get staff information----------//
 
         //method for getting staff information
         public static void GetStaffInformation()
@@ -299,6 +295,7 @@ namespace Labb3
 
 
         //method for getting the user input if they wish to see info from all staff or only from a specific category
+        //possible improvement: check if I can change the int to a string in GetStaffChoice and then change the switch case to if/else in GetStaffMembers method
         public static int GetStaffChoice()
         {
             Console.WriteLine(
@@ -352,7 +349,8 @@ namespace Labb3
                         .Where(staff => staff.Role.Role1 == "Director")
                         .ToList();
 
-                //do I need a default value here?
+                //I need a default value here to ensure every path returns a value,
+                //despite never needing the default value since I already check the case numbers in GetStaffChoice()
                 default:
                     return new List<Staff>();
             }
@@ -373,9 +371,9 @@ namespace Labb3
         }
 
 
-        //----------methods for case 5----------//
+        //----------methods for case 5: add new staff----------//
 
-        //method for adding new student
+        //method for adding new staff member
         public static void AddNewStaff()
         {
             using var context = new SveaSchoolDBContext(); //connect with database
@@ -390,6 +388,7 @@ namespace Labb3
             Console.Clear();
         }
 
+        //method for getting info about new staff member to be added
         public static Staff GetStaffInfo()
         {
             //ask user for data about student and validate it via separate ValidateStringInput method
@@ -397,7 +396,7 @@ namespace Labb3
             string lastName = ValidateStringInput("What is the last name of the staff member you wish to add?");
 
             ShowAllRoles();
-            int roleId = ValidateIntInput("What is the roleId of the staff member you wish to add?");
+            int roleId = ValidateRoleId("What is the roleId of the staff member you wish to add?");
 
             //create new staff object with the input given by the user
             Staff newStaff = new Staff
@@ -448,20 +447,19 @@ namespace Labb3
         }
 
 
-
-        //method for validating integer input
-        public static int ValidateIntInput(string inputQuestion)
+        //method for validating roleId input
+        public static int ValidateRoleId(string inputQuestion)
         {
-            using var context = new SveaSchoolDBContext();
+            using var context = new SveaSchoolDBContext(); //connect to database
 
             while (true)
             {
                 Console.WriteLine(inputQuestion);
                 string userInput = Console.ReadLine();
 
-                if (int.TryParse(userInput, out int roleId))
+                if (int.TryParse(userInput, out int roleId)) //if user input is a number
                 {
-                    //check if the role ID exists in the database
+                    //check if roleId exists in the database
                     bool roleExists = context.Roles
                         .Any(role => role.RoleId == roleId);
 
