@@ -21,5 +21,7 @@ public partial class Student
 
     public virtual Class? Class { get; set; }
 
+    public virtual ICollection<CourseRegistration> CourseRegistrations { get; set; } = new List<CourseRegistration>();
+
     public virtual ICollection<GradeRecord> GradeRecords { get; set; } = new List<GradeRecord>();
 }

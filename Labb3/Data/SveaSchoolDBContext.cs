@@ -20,6 +20,10 @@ public partial class SveaSchoolDBContext : DbContext
 
     public virtual DbSet<Course> Courses { get; set; }
 
+    public virtual DbSet<CourseRegistration> CourseRegistrations { get; set; }
+
+    public virtual DbSet<Department> Departments { get; set; }
+
     public virtual DbSet<Grade> Grades { get; set; }
 
     public virtual DbSet<GradeRecord> GradeRecords { get; set; }
@@ -32,7 +36,7 @@ public partial class SveaSchoolDBContext : DbContext
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=MSI;Database=SveaSchoolDB;Encrypt=True;TrustServerCertificate=True;Integrated Security=True;");
+        => optionsBuilder.UseSqlServer("Server=MSI;Database=SveaSchoolDB;Trusted_Connection=True;TrustServerCertificate=True;");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,6 +60,35 @@ public partial class SveaSchoolDBContext : DbContext
             entity.ToTable("Course");
 
             entity.Property(e => e.CourseName).HasMaxLength(50);
+            entity.Property(e => e.IsActive).HasDefaultValue(true);
+        });
+
+        modelBuilder.Entity<CourseRegistration>(entity =>
+        {
+            entity.HasKey(e => e.CourseRegistrationId).HasName("PK__CourseRe__A0FC0B762F612538");
+
+            entity.ToTable("CourseRegistration");
+
+            entity.HasOne(d => d.Course).WithMany(p => p.CourseRegistrations)
+                .HasForeignKey(d => d.CourseId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_CourseRegistration_Course");
+
+            entity.HasOne(d => d.Student).WithMany(p => p.CourseRegistrations)
+                .HasForeignKey(d => d.StudentId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_CourseRegistration_Student");
+        });
+
+        modelBuilder.Entity<Department>(entity =>
+        {
+            entity.HasKey(e => e.DepartmentId).HasName("PK__Departme__B2079BED81B0AE3D");
+
+            entity.ToTable("Department");
+
+            entity.Property(e => e.Department1)
+                .HasMaxLength(50)
+                .HasColumnName("Department");
         });
 
         modelBuilder.Entity<Grade>(entity =>
@@ -115,6 +148,11 @@ public partial class SveaSchoolDBContext : DbContext
 
             entity.Property(e => e.FirstName).HasMaxLength(30);
             entity.Property(e => e.LastName).HasMaxLength(30);
+            entity.Property(e => e.MonthlySalary).HasColumnType("decimal(10, 2)");
+
+            entity.HasOne(d => d.Department).WithMany(p => p.Staff)
+                .HasForeignKey(d => d.DepartmentId)
+                .HasConstraintName("FK_Department_Staff");
 
             entity.HasOne(d => d.Role).WithMany(p => p.Staff)
                 .HasForeignKey(d => d.RoleId)

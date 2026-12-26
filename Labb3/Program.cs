@@ -19,7 +19,11 @@ namespace Labb3
                     "[3] Add new students\n" +
                     "[4] Get staff information\n" +
                     "[5] Add new staff\n" +
-                    "[6] End program");
+                    "[6] Show how many teachers work per department\n" +
+                    "[7] Show all student information\n" +
+                    "[8] Show all active courses\n" +
+                    "[9] Grade a student\n" +
+                    "[0] End program");
                 if (int.TryParse(Console.ReadLine(), out int menuChoice))
                 {
                     switch (menuChoice)
@@ -44,7 +48,20 @@ namespace Labb3
                             AddNewStaff();
                             break;
 
-                        case 6: //end program
+                        case 6: //Show how many teachers work per department
+                            ShowTeachersPerDepartment();
+                            break;
+
+                        case 7: //Show all student information
+                            break;
+
+                        case 8: //Show all active courses
+                            break;
+
+                        case 9: //Grade a student
+                            break;
+
+                        case 0: //end program
                             showMenu = false;
                             break;
 
@@ -423,6 +440,45 @@ namespace Labb3
                 Console.WriteLine($"{role.RoleId}. {role.Role1}");
             }
         }
+
+
+        //----------methods for case 6: Show how many teachers work per department----------//
+
+        //method to show the amount of teachers per department
+        public static void ShowTeachersPerDepartment()
+        {
+            using var context = new SveaSchoolDBContext(); //connect with database
+
+            Console.Clear();
+
+            var departments = context.Departments.ToList();
+
+            Console.WriteLine("Teachers per department:");
+
+            foreach (var department in departments)
+            {
+                int teacherCount = context.Staff.Count(staff =>
+                    staff.DepartmentId == department.DepartmentId &&
+                    staff.RoleId == 1);
+
+                Console.WriteLine($"{department.Department1}: {teacherCount} teachers");
+            }
+
+            Console.ReadKey();
+            Console.Clear();
+        }
+
+
+        //----------methods for case 7: Show all student information----------//
+
+
+
+
+
+
+
+
+
 
 
         //----------methods for validating----------//

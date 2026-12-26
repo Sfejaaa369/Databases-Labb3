@@ -9,5 +9,9 @@ public partial class Course
 
     public string CourseName { get; set; } = null!;
 
+    public bool IsActive { get; set; }
+
+    public virtual ICollection<CourseRegistration> CourseRegistrations { get; set; } = new List<CourseRegistration>();
+
     public virtual ICollection<GradeRecord> GradeRecords { get; set; } = new List<GradeRecord>();
 }

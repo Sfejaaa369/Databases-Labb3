@@ -13,7 +13,15 @@ public partial class Staff
 
     public int RoleId { get; set; }
 
+    public DateOnly? HiringDate { get; set; }
+
+    public decimal? MonthlySalary { get; set; }
+
+    public int? DepartmentId { get; set; }
+
     public virtual ICollection<Class> Classes { get; set; } = new List<Class>();
+
+    public virtual Department? Department { get; set; }
 
     public virtual ICollection<GradeRecord> GradeRecords { get; set; } = new List<GradeRecord>();
 
